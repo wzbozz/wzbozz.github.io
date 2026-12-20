@@ -45,6 +45,25 @@ figcaption{font-size:13px;color:var(--mute);margin-top:8px}svg{max-width:100%;he
 ol.steps li{margin:8px 0}
 footer{margin-top:64px;font-size:13px;color:var(--mute)}
 @media(max-width:860px){.wrap{display:block}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 60px}}
+.contact-fab{position:fixed;top:18px;right:18px;z-index:50;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--ink);color:#fffdf8;cursor:pointer;box-shadow:0 4px 16px rgba(29,35,43,.22);transition:transform .15s,background .15s}
+.contact-fab:hover{background:var(--acc);transform:translateY(-2px)}
+.contact-fab svg{width:21px;height:21px;display:block}
+.contact-fab:focus-visible,.contact-close:focus-visible,.contact-form button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.contact-modal[hidden]{display:none}
+.contact-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px}
+.contact-backdrop{position:absolute;inset:0;background:rgba(29,35,43,.45)}
+.contact-card{position:relative;width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:24px 26px;box-shadow:0 18px 60px rgba(29,35,43,.28)}
+.contact-card h2{margin:0 0 6px;padding:0;border:0;font-size:22px}
+.contact-intro{margin:0 0 16px;font-size:14px;color:var(--mute)}
+.contact-close{position:absolute;top:10px;right:14px;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;cursor:pointer}
+.contact-close:hover{color:var(--acc)}
+.contact-form{display:grid;gap:12px}
+.contact-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.contact-form input,.contact-form select,.contact-form textarea{width:100%;font:14px/1.5 "Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.contact-form textarea{min-height:130px;resize:vertical}
+.contact-form button{justify-self:start;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:700 14px "Noto Sans SC",system-ui,sans-serif;cursor:pointer}
+.contact-form button:hover{background:var(--ink)}
+.contact-fallback{font-size:12px;color:var(--mute);margin:14px 0 0}
 </style>
 
 </head>
@@ -294,5 +313,48 @@ footer{margin-top:64px;font-size:13px;color:var(--mute)}
 <footer>Compiled from vendor public materials and peer-reviewed literature. Values are for selection reference only; confirm with the latest datasheets before purchase.</footer>
 </main>
 </div>
+<button class="contact-fab" type="button" id="contact-open" aria-label="Contact me" title="Contact me">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 6.2L20.5 6"/></svg>
+</button>
+<div class="contact-modal" id="contact-modal" hidden role="dialog" aria-modal="true" aria-labelledby="contact-title">
+<div class="contact-backdrop" data-contact-close></div>
+<div class="contact-card">
+<button class="contact-close" type="button" data-contact-close aria-label="Close">×</button>
+<h2 id="contact-title">Contact me</h2>
+<p class="contact-intro">Tell me what you need. Submitting opens your email app with the details filled in — nothing is sent from this page.</p>
+<form class="contact-form" id="contact-form" data-email="quanpute@gmail.com">
+<label>Your name<input name="name" type="text" required autocomplete="name"></label>
+<label>Reply-to email<input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+<label>Topic<select name="topic"><option>Device selection</option><option>Custom device / quotation</option><option>Collaboration</option><option>Other</option></select></label>
+<label>Requirement<textarea name="message" required placeholder="Wavelength, power, device format, quantity, timeline…"></textarea></label>
+<button type="submit">Open email</button>
+</form>
+<p class="contact-fallback">If nothing happens, email me directly at <a href="mailto:quanpute@gmail.com">quanpute@gmail.com</a>.</p>
+</div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('contact-open'),modal=document.getElementById('contact-modal'),form=document.getElementById('contact-form');
+  if(!btn||!modal||!form)return;
+  function show(){modal.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){var f=form.querySelector('[name=name]');if(f)f.focus()},0)}
+  function hide(){modal.hidden=true;document.body.style.overflow=''}
+  btn.addEventListener('click',show);
+  Array.prototype.forEach.call(modal.querySelectorAll('[data-contact-close]'),function(el){el.addEventListener('click',hide)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)hide()});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var fd=new FormData(form),
+        name=(fd.get('name')||'').toString().trim(),
+        email=(fd.get('email')||'').toString().trim(),
+        topic=(fd.get('topic')||'').toString().trim(),
+        msg=(fd.get('message')||'').toString().trim(),
+        nl=String.fromCharCode(10),
+        body=['Name: '+name,'Reply-to: '+(email||'(not provided)'),'Topic: '+topic,'','Requirement:','',msg].join(nl),
+        subject='[PPLN Handbook] '+topic+' - '+name;
+    window.location.href='mailto:'+form.dataset.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    hide();
+  });
+})();
+</script>
 </body>
 </html>
