@@ -16,3 +16,8 @@
   - `grep -n "en.html\|zh.html\|index.html\|lang-switch\|hreflang" *.html`
   - `python3 -c "from html.parser import HTMLParser; ..."` — all three HTML files parse OK.
   - `grep -n "<html lang=\|<title>\|<h1>" index.html zh.html` — correct language/title.
+
+## 2026-12-20 — push to remote
+
+- `git remote -v` → origin = https://github.com/wzbozz/wzbozz.github.io
+- `git push origin master` → `9a8dcf5..32d87f7  master -> master` (success)
